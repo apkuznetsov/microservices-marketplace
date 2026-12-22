@@ -1,5 +1,3 @@
-version: '2.1'
-
 services:
 
   keycloak:
@@ -8,10 +6,20 @@ services:
       - "9990:8080"
       - "9991:8443"
     environment:
-      KEYCLOAK_ADMIN: "admin"
-      KEYCLOAK_ADMIN_PASSWORD: "12345"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/marketplace-realm.json:ro
     command:
       - start-dev
+      - --import-realm
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - backend
 
@@ -20,16 +28,82 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: "admin"
-      POSTGRES_PASSWORD: "12345"
-      POSTGRES_DB: "postgres"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     networks:
       - backend
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER}" ]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - backend
+
+  core:
+    profiles: ["app"]
+    build:
+      context: ./marketplace-core
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/marketplace_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYCLOAK_ISSUER_URI: http://localhost:9990/realms/marketplace
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/marketplace/protocol/openid-connect/certs
+      KEYCLOAK_ADMIN_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_REALM: marketplace
+      KEYCLOAK_ADMIN_CLIENT_ID: marketplace-core-admin
+      KEYCLOAK_ADMIN_CLIENT_SECRET: marketplace-core-admin-secret
+      EMAILING_HOST: mailhog
+      EMAILING_PORT: "1025"
+      EMAILING_PROTOCOL: smtp
+      EMAILING_PASSWORD: qwerty
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      mailhog:
+        condition: service_started
+    networks:
+      - backend
+
+  cashback:
+    profiles: ["app"]
+    build:
+      context: ./marketplace-cashback
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/marketplace_cashback
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
+
+  chats:
+    profiles: ["app"]
+    build:
+      context: ./marketplace-chats
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
 
 networks:
   backend:

@@ -12,7 +12,7 @@ public interface SellerRepo extends JpaRepository<Seller, Long> {
 
     @Query("SELECT seller FROM Seller seller "
             + "INNER JOIN User user ON seller.user.id = user.id "
-            + "WHERE user.email =: email AND user.role = 'SELLER'")
+            + "WHERE user.email = :email")
     Optional<Seller> findByEmail(String email);
 
 }

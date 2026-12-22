@@ -107,7 +107,7 @@ function onMessageReceived(payload) {
 
   if (message.type === 'JOIN') {
     messageElement.classList.add('event-message');
-  } else if (message.type === 'LEAVE') {
+  } else if (message.type === 'LEFT') {
     messageElement.classList.add('event-message');
   } else {
     messageElement.classList.add('chat-message');

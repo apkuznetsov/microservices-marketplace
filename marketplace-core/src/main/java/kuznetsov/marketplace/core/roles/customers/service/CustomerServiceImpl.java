@@ -1,6 +1,7 @@
 package kuznetsov.marketplace.core.roles.customers.service;
 
 import kuznetsov.marketplace.core.exception.ServiceException;
+import kuznetsov.marketplace.core.keycloak.KeycloakAdminClient;
 import kuznetsov.marketplace.core.roles.customers.domain.Customer;
 import kuznetsov.marketplace.core.roles.customers.dto.CustomerDto;
 import kuznetsov.marketplace.core.roles.customers.repos.CustomerRepo;
@@ -20,21 +21,20 @@ public class CustomerServiceImpl implements CustomerService {
     private final CustomerMapper mapper;
     private final CustomerValidator validator;
     private final CustomerRepo repo;
-    private final CustomerPublisher publisher;
 
     private final UserService userService;
+    private final KeycloakAdminClient keycloakAdminClient;
 
     @Override
     public UserDto registerCustomer(String email, String password) {
+        keycloakAdminClient.createUserWithRole(email, password, "CUSTOMER");
+
         UserDto customerAsUser = userService
-                .registerUser(email, password, Role.CUSTOMER);
+                .registerUser(email, Role.CUSTOMER);
 
         Customer customer = mapper.toCustomer(customerAsUser);
         repo.saveAndFlush(customer);
 
-        publisher.publishCustomerEventRegister(
-                customerAsUser.getEmail(), customerAsUser.getRole().name()
-        );
         return customerAsUser;
     }
 
@@ -51,13 +51,15 @@ public class CustomerServiceImpl implements CustomerService {
     public CustomerDto updateCustomerById(long customerId, CustomerDto customerDto) {
         validator.validateCustomerOrThrow(props, customerDto);
 
-        if (!repo.existsById(customerId)) {
-            throw new ServiceException(CUSTOMER_NOT_FOUND);
-        }
+        Customer existingCustomer = repo
+                .findById(customerId)
+                .orElseThrow(() -> new ServiceException(CUSTOMER_NOT_FOUND));
 
-        Customer newCustomer = mapper.toCustomer(customerDto);
-        newCustomer.setId(customerId);
-        Customer updatedCustomer = repo.saveAndFlush(newCustomer);
+        existingCustomer.setName(customerDto.getName());
+        existingCustomer.setAddress(customerDto.getAddress());
+        existingCustomer.setCountry(customerDto.getCountry());
+        existingCustomer.setPublicEmail(customerDto.getEmail());
+        Customer updatedCustomer = repo.saveAndFlush(existingCustomer);
 
         return mapper.toCustomerDto(updatedCustomer);
     }

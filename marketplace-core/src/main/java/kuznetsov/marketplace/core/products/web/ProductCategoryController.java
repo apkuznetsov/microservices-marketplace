@@ -49,7 +49,7 @@ public class ProductCategoryController {
     }
 
     @GetMapping(path = CATEGORY_URL + "/{id}")
-    public ResponseEntity<ProductCategoryDto> getCategoryById(@RequestParam long id) {
+    public ResponseEntity<ProductCategoryDto> getCategoryById(@PathVariable long id) {
         log.info("Someone is trying to get category with {} id.", id);
         ProductCategoryDto category = categoryService.getCategoryById(id);
 

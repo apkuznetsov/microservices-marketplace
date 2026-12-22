@@ -6,6 +6,9 @@
 
     <include file="changeset/0002-create-setting-table.xml" relativeToChangelogFile="true"/>
     <include file="changeset/0003-insert-setting-greeting.xml" relativeToChangelogFile="true"/>
+    <include file="db.changelog-settings-starter.xml" relativeToChangelogFile="true"/>
     <include file="changeset/0004-insert-settings-starter-greeting.xml" relativeToChangelogFile="true"/>
+    <include file="changeset/0005-create-domain-tables.xml" relativeToChangelogFile="true"/>
+    <include file="changeset/0006-drop-user-password.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

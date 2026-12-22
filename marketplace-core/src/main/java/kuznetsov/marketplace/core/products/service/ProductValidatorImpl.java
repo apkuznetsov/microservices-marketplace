@@ -4,8 +4,6 @@ import kuznetsov.marketplace.core.exception.ServiceException;
 import kuznetsov.marketplace.core.products.dto.ProductDto;
 import org.springframework.stereotype.Component;
 
-import java.net.URL;
-
 @Component
 public class ProductValidatorImpl implements ProductValidator {
 
@@ -25,19 +23,9 @@ public class ProductValidatorImpl implements ProductValidator {
 
     private void validateImageUrlsOrThrow(ProductDto productDto) {
         for (String stringImageUrl : productDto.getImageUrls()) {
-            if (!isValidUrl(stringImageUrl)) {
+            if (!UrlValidator.isValid(stringImageUrl)) {
                 throw new ServiceException(ProductErrorCode.PRODUCT_NOT_VALID_IMAGE_URL);
             }
-        }
-    }
-
-    private boolean isValidUrl(String stringUrl) {
-        try {
-            URL url = new URL(stringUrl);
-            url.toURI();
-            return true;
-        } catch (Exception e) {
-            return false;
         }
     }
 

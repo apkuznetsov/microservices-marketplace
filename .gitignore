@@ -2,9 +2,15 @@
 .gradle/
 
 build/
-
-*/target/
+target/
+.DS_Store
+*.log
+*.class
 
 *.iml
 
 marketplace-core/docker/*.jar
+.aider*
+.env
+.kilo/
+.kilocode/

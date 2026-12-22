@@ -17,6 +17,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.List;
 
@@ -45,18 +46,22 @@ public class Product {
     @Column(name = "price", nullable = false)
     private Long centPrice;
 
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "p_category_id", nullable = false)
     private ProductCategory category;
 
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "p_seller_id", nullable = false)
     private Seller seller;
 
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @ToString.Exclude
     @JoinColumn(name = "p_preorder_id", referencedColumnName = "id")
     private PreorderInfo preorderInfo;
 
+    @ToString.Exclude
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "piu_product_id")
     private List<ProductImageUrl> imageUrls;

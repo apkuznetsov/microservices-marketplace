@@ -32,10 +32,20 @@ public enum UserErrorCode implements ServiceErrorCode {
     USER_HAS_NO_PERMISSION(
             "User Has No Permission",
             "Current user has no permissions to do the operation.",
-            HttpStatus.FORBIDDEN);
+            HttpStatus.FORBIDDEN),
+
+    KEYCLOAK_REGISTRATION_FAILED(
+            "Keycloak Registration Failed",
+            "Identity provider is unavailable or rejected the request.",
+            HttpStatus.SERVICE_UNAVAILABLE);
 
     private final String name;
     private final String message;
     private final HttpStatus httpStatus;
+
+    @Override
+    public HttpStatus getStatus() {
+        return httpStatus;
+    }
 
 }

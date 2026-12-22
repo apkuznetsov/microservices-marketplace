@@ -18,4 +18,9 @@ public enum CustomerErrorCode implements ServiceErrorCode {
     private final String message;
     private final HttpStatus httpStatus;
 
+    @Override
+    public HttpStatus getStatus() {
+        return httpStatus;
+    }
+
 }

@@ -1,0 +1,24 @@
+keycloak:
+  admin:
+    base-url: http://localhost:9990
+    realm: marketplace
+    client-id: marketplace-core-admin
+    client-secret: marketplace-core-admin-secret
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/marketplace_db
+    username: admin
+    password: "12345"
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9990/realms/marketplace
+
+emailing:
+  host: localhost
+  port: 1025
+  protocol: smtp
+  username: marketplace
+  password: qwerty

@@ -5,23 +5,22 @@
 
   <modelVersion>4.0.0</modelVersion>
 
-  <artifactId>marketplace-chat</artifactId>
+  <artifactId>marketplace-chats</artifactId>
   <groupId>kuznetsov</groupId>
   <version>0.0.1</version>
-  <name>marketplace-chat</name>
-  <description>marketplace-chat</description>
+  <name>marketplace-chats</name>
+  <description>marketplace-chats</description>
 
   <parent>
     <artifactId>spring-boot-starter-parent</artifactId>
     <groupId>org.springframework.boot</groupId>
     <relativePath/>
-    <version>3.0.6</version> <!-- lookup parent from repository -->
+    <version>4.2.1</version> <!-- lookup parent from repository -->
   </parent>
 
   <properties>
     <java.version>17</java.version>
-    <kotlin.version>1.7.22</kotlin.version>
-    <spring-cloud.version>2022.0.2</spring-cloud.version>
+    <kotlin.version>2.1.21</kotlin.version>
     <docker.image.prefix>marketplace</docker.image.prefix>
   </properties>
 
@@ -41,18 +40,6 @@
       <url>https://artifactory-oss.prod.netflix.net/artifactory/maven-oss-candidates</url>
     </repository>
   </repositories>
-
-  <dependencyManagement>
-    <dependencies>
-      <dependency>
-        <artifactId>spring-cloud-dependencies</artifactId>
-        <groupId>org.springframework.cloud</groupId>
-        <scope>import</scope>
-        <type>pom</type>
-        <version>${spring-cloud.version}</version>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
 
   <build>
     <plugins>
@@ -82,28 +69,7 @@
       </plugin>
 
       <!-- this plugin is used to create a docker image and publish the image to docker hub-->
-      <plugin>
-        <artifactId>dockerfile-maven-plugin</artifactId>
-        <configuration>
-          <buildArgs>
-            <JAR_FILE>target/${project.build.finalName}.jar</JAR_FILE>
-          </buildArgs>
-          <repository>${docker.image.prefix}/${project.artifactId}</repository>
-          <tag>${project.version}</tag>
-        </configuration>
-        <executions>
-          <execution>
-            <goals>
-              <goal>build</goal>
-              <goal>push</goal>
-            </goals>
-            <id>default</id>
-            <phase>install</phase>
-          </execution>
-        </executions>
-        <groupId>com.spotify</groupId>
-        <version>1.4.13</version>
-      </plugin>
+      
     </plugins>
     <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
     <testSourceDirectory>${project.basedir}/src/test/kotlin</testSourceDirectory>
@@ -115,18 +81,13 @@
       <groupId>org.jetbrains.kotlin</groupId>
     </dependency>
     <dependency>
-      <artifactId>kotlin-stdlib-jdk8</artifactId>
+      <artifactId>kotlin-stdlib</artifactId>
       <groupId>org.jetbrains.kotlin</groupId>
     </dependency>
 
     <dependency>
       <artifactId>spring-boot-starter-actuator</artifactId>
       <groupId>org.springframework.boot</groupId>
-    </dependency>
-
-    <dependency>
-      <artifactId>spring-cloud-starter</artifactId>
-      <groupId>org.springframework.cloud</groupId>
     </dependency>
 
     <dependency>

@@ -1,0 +1,10 @@
+microservices-marketplace
+Copyright 2022-2026 Andrey Kuznetsov
+
+This product includes software developed at
+https://github.com/apkuznetsov/microservices-marketplace
+
+This product bundles third-party open source components (Spring Boot,
+Spring Security, Keycloak, PostgreSQL JDBC driver, Liquibase, Quartz,
+Hibernate, springdoc-openapi, Kotlin stdlib, and others) under their
+respective licenses.

@@ -7,8 +7,6 @@ import kuznetsov.marketplace.cashback.model.Transaction;
 import lombok.NonNull;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
 public class CashbackResponseMapper {
 
@@ -33,13 +31,6 @@ public class CashbackResponseMapper {
                 .createdAt(transaction.getCreatedAt())
                 .processedAt(transaction.getProcessedAt())
                 .build();
-    }
-
-    @NonNull
-    public List<CashbackPaymentResponse> toResponses(@NonNull List<CashbackPayment> payments) {
-        return payments.stream()
-                .map(this::toResponse)
-                .toList();
     }
 
     @NonNull
