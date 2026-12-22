@@ -1,6 +1,7 @@
 package kuznetsov.marketplace.cashback.dao;
 
 import kuznetsov.marketplace.cashback.config.Now;
+import kuznetsov.marketplace.cashback.exception.CashbackException;
 import kuznetsov.marketplace.cashback.mapper.CashbackPaymentMapper;
 import kuznetsov.marketplace.cashback.mapper.CashbackTransactionMapper;
 import kuznetsov.marketplace.cashback.math.CashbackMath;
@@ -36,23 +37,23 @@ public class CashbackDao {
     private final CashbackPaymentRepository paymentRepo;
 
     @NonNull
-    public static RuntimeException cardNotFound() {
-        return new RuntimeException("Card not found");
+    public static CashbackException cardNotFound() {
+        return new CashbackException("Card not found");
     }
 
     @NonNull
-    public static RuntimeException cardNotActive() {
-        return new RuntimeException("Card is not active");
+    public static CashbackException cardNotActive() {
+        return new CashbackException("Card is not active");
     }
 
     @NonNull
-    public static RuntimeException cashbackAlreadyPaid() {
-        return new RuntimeException("Payment already processed");
+    public static CashbackException cashbackAlreadyPaid() {
+        return new CashbackException("Payment already processed");
     }
 
     @NonNull
-    public static RuntimeException noCashbackToPay() {
-        return new RuntimeException("No cashback to pay");
+    public static CashbackException noCashbackToPay() {
+        return new CashbackException("No cashback to pay");
     }
 
     @Transactional(readOnly = true)

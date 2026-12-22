@@ -1,0 +1,94 @@
+{
+  "realm": "marketplace",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "smtpServer": {
+    "host": "mailhog",
+    "port": "1025",
+    "from": "noreply@marketplace.dev",
+    "fromDisplayName": "Marketplace",
+    "replyTo": "noreply@marketplace.dev",
+    "replyToDisplayName": "Marketplace",
+    "envelopeFrom": "false"
+  },
+  "roles": {
+    "realm": [
+      { "name": "CUSTOMER", "description": "Marketplace customer" },
+      { "name": "SELLER", "description": "Marketplace seller" },
+      { "name": "MODERATOR", "description": "Marketplace moderator" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "marketplace-core-client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "marketplace-core-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "fullScopeAllowed": true,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    },
+    {
+      "clientId": "marketplace-core-admin",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "marketplace-core-admin-secret",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": ["*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-marketplace-core-admin",
+      "enabled": true,
+      "serviceAccountClientId": "marketplace-core-admin",
+      "clientRoles": {
+        "realm-management": ["view-realm", "view-users", "query-users", "manage-users"]
+      }
+    },
+    {
+      "username": "smoke@marketplace.dev",
+      "email": "smoke@marketplace.dev",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Smoke",
+      "lastName": "Test",
+      "realmRoles": ["CUSTOMER"],
+      "credentials": [
+        { "type": "password", "value": "smokepass123", "temporary": false }
+      ]
+    },
+    {
+      "username": "seller@marketplace.dev",
+      "email": "seller@marketplace.dev",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Seller",
+      "lastName": "Test",
+      "realmRoles": ["SELLER"],
+      "credentials": [
+        { "type": "password", "value": "sellerpass123", "temporary": false }
+      ]
+    },
+    {
+      "username": "moderator@marketplace.dev",
+      "email": "moderator@marketplace.dev",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Moderator",
+      "lastName": "Test",
+      "realmRoles": ["MODERATOR"],
+      "credentials": [
+        { "type": "password", "value": "modpass123", "temporary": false }
+      ]
+    }
+  ]
+}

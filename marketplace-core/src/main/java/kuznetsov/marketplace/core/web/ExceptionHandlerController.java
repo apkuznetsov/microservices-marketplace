@@ -1,7 +1,6 @@
 package kuznetsov.marketplace.core.web;
 
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import io.jsonwebtoken.MalformedJwtException;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.validation.ConstraintViolationException;
 import kuznetsov.marketplace.core.exception.ServiceException;
@@ -39,7 +38,6 @@ public class ExceptionHandlerController {
     }
 
     @ExceptionHandler({
-            MalformedJwtException.class,
             MismatchedInputException.class,
             BindValidationException.class,
             IllegalArgumentException.class,

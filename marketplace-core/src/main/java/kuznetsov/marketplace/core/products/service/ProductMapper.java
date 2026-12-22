@@ -3,6 +3,7 @@ package kuznetsov.marketplace.core.products.service;
 import kuznetsov.marketplace.core.products.domain.PreorderInfo;
 import kuznetsov.marketplace.core.products.domain.Product;
 import kuznetsov.marketplace.core.products.domain.ProductCategory;
+import kuznetsov.marketplace.core.products.domain.ProductImageUrl;
 import kuznetsov.marketplace.core.products.dto.ProductCategoryDto;
 import kuznetsov.marketplace.core.products.dto.ProductDto;
 import kuznetsov.marketplace.core.products.dto.ProductDtoPage;
@@ -55,7 +56,7 @@ public interface ProductMapper {
                 .sellerCountry(sellerDto.getCountry())
                 .sellerEmail(sellerDto.getEmail())
                 .preorder(productPreorderDto)
-                .imageUrls(null)
+                .imageUrls(toImageUrls(product))
                 .build();
     }
 
@@ -71,6 +72,16 @@ public interface ProductMapper {
                 .productsPageNumber(productsPage.getNumber() + 1)
                 .products(productDtoList)
                 .build();
+    }
+
+    private List<String> toImageUrls(Product product) {
+        List<ProductImageUrl> imageUrls = product.getImageUrls();
+        if (imageUrls == null) {
+            return List.of();
+        }
+        return imageUrls.stream()
+                .map(ProductImageUrl::getUrl)
+                .collect(Collectors.toList());
     }
 
     private ProductCategoryDto toProductCategoryDto(ProductCategory category) {

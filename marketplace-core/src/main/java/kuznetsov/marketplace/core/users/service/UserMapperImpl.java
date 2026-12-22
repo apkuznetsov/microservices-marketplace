@@ -33,7 +33,6 @@ public class UserMapperImpl implements UserMapper {
     public User toUser(UserDto userDto) {
         return User.builder()
                 .id(userDto.getId())
-                .password(null)
                 .email(userDto.getEmail())
                 .role(userDto.getRole())
                 .isEmailConfirmed(userDto.isEmailConfirmed())

@@ -2,7 +2,7 @@ package kuznetsov.marketplace.core.products.service;
 
 import jakarta.transaction.Transactional;
 import kuznetsov.marketplace.core.exception.ServiceException;
-import kuznetsov.marketplace.core.pagination.PageErrorCode;
+import kuznetsov.marketplace.core.pagination.PageUtils;
 import kuznetsov.marketplace.core.products.domain.PreorderInfo;
 import kuznetsov.marketplace.core.products.domain.PreorderParticipation;
 import kuznetsov.marketplace.core.products.domain.Product;
@@ -23,11 +23,11 @@ import kuznetsov.marketplace.core.roles.sellers.service.SellerErrorCode;
 import kuznetsov.marketplace.core.users.domain.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static kuznetsov.marketplace.core.products.service.PreorderErrorCode.PRODUCT_NOT_PREORDERABLE;
@@ -65,6 +65,7 @@ public class PreorderServiceImpl implements PreorderService {
         return preorderMapper.toPreorderDto(savedProduct);
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Override
     public PreorderDto getPreorderByIdWithCurrentUserParticipationStatus(
             String userEmail, long preorderId) {
@@ -75,32 +76,26 @@ public class PreorderServiceImpl implements PreorderService {
         return preorderMapper.toPreorderDto(product, userEmail);
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Override
     public PreorderDtoPage getPagedSellerPreorders(String sellerEmail, int pageNum) {
-        --pageNum;
-        if (pageNum < 0) {
-            throw new ServiceException(PageErrorCode.NOT_POSITIVE_PAGE_NUMBER);
-        }
 
+        Pageable page = PageUtils.pageOf(pageNum, preorderProps.getPageSize());
         Seller seller = sellerRepo.findByEmail(sellerEmail)
                 .orElseThrow(() -> new ServiceException(SellerErrorCode.SELLER_NOT_FOUND));
-        Pageable page = PageRequest.of(pageNum, preorderProps.getPageSize());
         Page<Product> pagedProducts = productRepo
                 .findAllBySellerAndPreorderInfo_IdNotNull(seller, page);
 
         return preorderMapper.toPreorderDtoPage(pagedProducts, sellerEmail);
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Override
     public PreorderDtoPage getPagedCustomerPreorders(String customerEmail, int pageNum) {
-        --pageNum;
-        if (pageNum < 0) {
-            throw new ServiceException(PageErrorCode.NOT_POSITIVE_PAGE_NUMBER);
-        }
 
+        Pageable page = PageUtils.pageOf(pageNum, preorderProps.getPageSize());
         Customer customer = customerRepo.findByUserEmail(customerEmail)
                 .orElseThrow(() -> new ServiceException(CUSTOMER_NOT_FOUND));
-        Pageable page = PageRequest.of(pageNum, preorderProps.getPageSize());
         Page<Product> pagedProducts = productRepo
                 .findAllByCustomer(customer, page);
 
@@ -127,27 +122,23 @@ public class PreorderServiceImpl implements PreorderService {
                 customer.getPublicEmail(), Role.CUSTOMER.name());
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     @Override
     public PreorderParticipantsDtoPage getSellerPreorderParticipationsPageByPreorderId(
             String currentSellerEmail, long preorderId, int pageNum) {
 
-        --pageNum;
-        if (pageNum < 0) {
-            throw new ServiceException(PageErrorCode.NOT_POSITIVE_PAGE_NUMBER);
-        }
 
+        Pageable page = PageUtils.pageOf(pageNum, preorderProps.getPageSize());
         Seller currentSeller = sellerRepo.findByEmail(currentSellerEmail)
                 .orElseThrow(() -> new ServiceException(SellerErrorCode.SELLER_NOT_FOUND));
-        Pageable page = PageRequest.of(pageNum, preorderProps.getPageSize());
         Page<PreorderParticipation> pagedCustomersParticipations = preorderParticipationRepo
                 .findAllByProductId(preorderId, page);
 
-        PreorderParticipation firstCustomerParticipation = pagedCustomersParticipations
-                .getContent().get(0);
-        Seller expectedSeller = firstCustomerParticipation != null
-                ? firstCustomerParticipation.getPreorderInfo().getProduct().getSeller()
-                : null;
-        if (currentSeller != expectedSeller) {
+        Product product = productRepo.findById(preorderId)
+                .orElseThrow(() -> new ServiceException(ProductErrorCode.PRODUCT_NOT_FOUND));
+        Seller expectedSeller = product.getSeller();
+        if (expectedSeller == null
+                || !Objects.equals(currentSeller.getId(), expectedSeller.getId())) {
             throw new ServiceException(USER_HAS_NO_PERMISSION);
         }
 

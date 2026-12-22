@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="0005-create-domain-tables" author="kuznetsov">
+
+        <createSequence sequenceName="hibernate_sequence" startValue="1" incrementBy="50"/>
+
+        <createTable tableName="user_auth">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="is_email_confirmed" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_role" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_banned" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="customer">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="address" type="VARCHAR(1000)"/>
+            <column name="country" type="VARCHAR(255)"/>
+            <column name="public_email" type="VARCHAR(255)"/>
+            <column name="c_user_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_customer_user" references="user_auth(id)"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="seller">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="country" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="public_email" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="s_user_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_seller_user" references="user_auth(id)"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="product_category">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cover_url" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="preorder">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="preorder_status" type="VARCHAR(32)" defaultValue="'STARTED'">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cent_price_without_discount" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="preorder_expected_quantity" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="preorder_ends_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)"/>
+        </createTable>
+
+        <createTable tableName="product">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tech_description" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="p_category_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_product_category" references="product_category(id)"/>
+            </column>
+            <column name="p_seller_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_product_seller" references="seller(id)"/>
+            </column>
+            <column name="p_preorder_id" type="BIGINT">
+                <constraints foreignKeyName="fk_product_preorder" references="preorder(id)"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="product_image_url">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="url" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="piu_product_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_image_product" references="product(id)"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="preorder_participation">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="participation_status" type="VARCHAR(32)"
+                    defaultValue="'CLIENT_AWAITING_PAYMENT'">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pp_preorder_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_participation_preorder" references="preorder(id)"/>
+            </column>
+            <column name="pp_customer_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_participation_customer" references="customer(id)"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="preorder_participation"
+                             columnNames="pp_preorder_id, pp_customer_id"
+                             constraintName="uk_participation_preorder_customer"/>
+
+    </changeSet>
+</databaseChangeLog>

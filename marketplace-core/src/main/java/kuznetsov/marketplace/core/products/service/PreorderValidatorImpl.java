@@ -4,7 +4,6 @@ import kuznetsov.marketplace.core.exception.ServiceException;
 import kuznetsov.marketplace.core.products.dto.PreorderDto;
 import org.springframework.stereotype.Component;
 
-import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
@@ -72,19 +71,9 @@ public class PreorderValidatorImpl implements PreorderValidator {
 
     private void validateImageUrlsOrThrow(PreorderDto preorderDto) {
         for (String stringImageUrl : preorderDto.getImageUrls()) {
-            if (!isValidUrl(stringImageUrl)) {
+            if (!UrlValidator.isValid(stringImageUrl)) {
                 throw new ServiceException(PREORDER_NOT_VALID_IMAGE_URL);
             }
-        }
-    }
-
-    private boolean isValidUrl(String stringUrl) {
-        try {
-            URL url = new URL(stringUrl);
-            url.toURI();
-            return true;
-        } catch (Exception e) {
-            return false;
         }
     }
 

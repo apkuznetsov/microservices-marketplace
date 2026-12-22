@@ -10,7 +10,7 @@ public interface CustomerRepo extends JpaRepository<Customer, Long> {
 
     @Query("SELECT customer FROM Customer customer "
             + "INNER JOIN User user ON customer.user.id = user.id "
-            + "WHERE user.email =: email AND user.role = 'CUSTOMER'")
+            + "WHERE user.email = :email")
     Optional<Customer> findByUserEmail(String email);
 
 }

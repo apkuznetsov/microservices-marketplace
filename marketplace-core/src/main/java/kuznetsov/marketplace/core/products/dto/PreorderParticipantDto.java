@@ -1,6 +1,5 @@
 package kuznetsov.marketplace.core.products.dto;
 
-import jakarta.annotation.PostConstruct;
 import kuznetsov.marketplace.core.products.domain.PreorderParticipationStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,10 +23,5 @@ public class PreorderParticipantDto {
     private Integer preorderedQuantity;
 
     private PreorderParticipationStatus participationStatus;
-
-    @PostConstruct
-    private void init() {
-        preorderedQuantity = 1;
-    }
 
 }

@@ -9,20 +9,22 @@ import kuznetsov.marketplace.chat.service.ChatProperties.DESTINATION_CHAT_SEND
 import kuznetsov.marketplace.chat.service.ChatService
 import kuznetsov.marketplace.chat.service.exception.UserNotAuthorizedException
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.messaging.handler.annotation.*
+import org.springframework.messaging.handler.annotation.Header
+import org.springframework.messaging.handler.annotation.MessageExceptionHandler
+import org.springframework.messaging.handler.annotation.MessageMapping
+import org.springframework.messaging.handler.annotation.Payload
+import org.springframework.messaging.handler.annotation.SendTo
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor
 import org.springframework.messaging.simp.annotation.SendToUser
 import org.springframework.stereotype.Controller
 
 
 @Controller
-class ChatStompController {
+class ChatStompController(
+    private val chatService: ChatService
+) {
 
     private val log = LoggerFactory.getLogger(ChatStompController::class.java)
-
-    @Autowired
-    private lateinit var chatService: ChatService
 
     @MessageMapping(DESTINATION_CHAT_ENTER)
     @SendToUser(ChatProperties.DESTINATION_QUEUE_USER)
@@ -35,8 +37,9 @@ class ChatStompController {
         log.info("New entering message: $message")
 
         val resultMessage = chatService.addUserToChat(sessionId, message.content)
-        if (resultMessage.type == MessageType.LOGIN_ACCEPTED) {
-            header.sessionAttributes?.set("username", message.content)
+        val username = message.content
+        if (resultMessage.type == MessageType.LOGIN_ACCEPTED && username != null) {
+            header.sessionAttributes?.set("username", username)
             header.sessionId = sessionId
         }
 

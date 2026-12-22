@@ -1,11 +1,14 @@
+server:
+  port: 8081
+
 spring:
   application:
     name: marketplace-cashback
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/marketplace_cashback
-    username: postgres
-    password: postgres
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   liquibase:

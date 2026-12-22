@@ -2,9 +2,20 @@
 .gradle/
 
 build/
-
-*/target/
+target/
+.DS_Store
+*.log
+*.class
 
 *.iml
 
 marketplace-core/docker/*.jar
+.aider*
+.env
+.kilo/
+.kilocode/
+
+# рабочие документы сессий (не для репозитория)
+plan.md
+report.md
+runs.md
